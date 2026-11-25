@@ -10,6 +10,11 @@ variable "system_compliance_pack_name" {
   default     = null
 }
 
+variable "account_group_id" {
+  type        = string
+  description = "Account group id. Immutable: changing it forces resource replacement."
+}
+
 variable "compliance_pack_name" {
   type        = string
   description = "Custom compliance pack name. Defaults to the source system pack name when not set."

@@ -1,3 +1,184 @@
+## November 26, 2026
+
+## Summary
+
+This release expands the Terraform component library with a new Tencent Cloud EdgeOne (TEO) security component and dedicated VPC IP address-template modules. It also updates the Compliance Pack component implementation, variables, outputs, and provider constraints.
+
+> [!NOTE]
+> This changelog is based on the supplied Git working-tree file list. Exact resources, variables, outputs, defaults, provider constraints, and compatibility impact must be verified against the complete `git diff` before release.
+
+## Added
+
+### EdgeOne security component
+
+Added:
+
+```text
+components/security/teo/
+```
+
+The new component provides a security-focused orchestration layer for Tencent Cloud EdgeOne resources.
+
+Depending on the final implementation, the component may compose existing TEO modules for capabilities such as:
+
+* EdgeOne zone and domain integration.
+* Certificate association.
+* Acceleration and security-rule configuration.
+* Security policy orchestration.
+* Shared inputs and outputs for Landing Zone deployments.
+
+Verify the complete component implementation before release to confirm its exact scope, module dependencies, required permissions, provider constraints, and exported outputs.
+
+### VPC IP address-template module
+
+Added:
+
+```text
+modules/vpc-address-template/
+```
+
+The module introduces reusable management for Tencent Cloud VPC IP address templates. An IP address template can contain individual IP addresses, CIDR blocks, or IP ranges and can be referenced by supported network-security rules.
+
+Review the final module implementation for:
+
+* Template names and descriptions.
+* IPv4 and IPv6 address formats.
+* CIDR and continuous-address-range support.
+* Tagging and lifecycle behavior.
+* Template IDs exported for downstream consumers.
+
+### VPC IP address-template group module
+
+Added:
+
+```text
+modules/vpc-address-template-group/
+```
+
+The module introduces reusable management for VPC IP address-template groups. A group combines multiple IP address-template objects so they can be managed and referenced together.
+
+Review the final implementation for:
+
+* Address-template ID membership.
+* Group naming and tagging.
+* Update behavior when templates are added or removed.
+* Dependencies on `modules/vpc-address-template`.
+* Group IDs exported to security-group or other network-policy consumers.
+
+## Changed
+
+### Compliance Pack component
+
+Updated:
+
+* `components/compliance/pack/main.tf`
+* `components/compliance/pack/variables.tf`
+* `components/compliance/pack/outputs.tf`
+* `components/compliance/pack/versions.tf`
+
+The update revises the Compliance Pack component's resource orchestration, public input and output contracts, and provider constraints.
+
+Review the complete diff for:
+
+* New, renamed, removed, or retyped variables.
+* Compliance Pack and Config Rule composition.
+* Changes to descriptions, risk levels, statuses, or rule parameters.
+* New or removed outputs consumed by Terraform or Terragrunt.
+* Changes to conditional resources and `for_each` keys.
+* Updated Terraform or Tencent Cloud provider requirements.
+
+## Removed
+
+No removed files or directories are shown in the supplied working-tree status.
+
+Any removed Compliance Pack inputs, outputs, or resources should be documented after reviewing the complete diff.
+
+## Breaking Changes
+
+No breaking change can be confirmed from the supplied file list alone.
+
+Potential compatibility risks include:
+
+* Compliance Pack callers failing because of changed inputs or newly required values.
+* Downstream Terraform or Terragrunt dependencies failing because of changed outputs.
+* Resource recreation caused by changed `for_each` keys or resource addresses.
+* Existing EdgeOne resources being duplicated if the new component is adopted without import.
+* Existing VPC address templates or groups being duplicated when introduced under Terraform management.
+
+> [!WARNING]
+> If the Compliance Pack component changes resource addresses, `for_each` keys, or public outputs, treat the release as breaking and migrate callers and Terraform state before applying.
+
+## Migration Notes
+
+### Compliance Pack component
+
+1. Compare the previous and updated variables and outputs.
+2. Update all Terraform and Terragrunt consumers for changed interfaces.
+3. Check whether resource addresses or `for_each` keys have changed.
+4. Use `moved` blocks or `terraform state mv` where existing resources move to new addresses.
+5. Run `terraform plan` against existing Compliance Packs before production rollout.
+
+### EdgeOne component adoption
+
+1. Inventory existing EdgeOne zones, domains, certificates, rules, and security policies.
+2. Import resources already managed outside Terraform instead of creating duplicates.
+3. Verify dependency outputs and provider configuration.
+4. Validate security and acceleration behavior in a non-production zone before routing production traffic.
+
+### VPC address-template adoption
+
+1. Inventory existing IP address templates and groups.
+2. Import existing templates and groups before managing them with the new modules.
+3. Create address templates before groups that reference their IDs.
+4. Update supported security-group or network-policy rules to consume the exported template or group IDs.
+5. Review the plan when changing group membership because template removal may affect every referencing rule.
+
+## Security and Operational Considerations
+
+* Validate every IP address, CIDR, and range before adding it to a reusable template.
+* Treat address-template changes as shared security-policy changes because one template may be referenced by multiple rules.
+* Review EdgeOne security settings and origin exposure before enabling production traffic.
+* Apply least-privilege CAM permissions to EdgeOne, VPC, and Config resources.
+* Confirm that Terraform state containing infrastructure identifiers is stored in an encrypted backend with restricted access.
+* Review Compliance Pack rule changes for unexpected compliance-result or remediation impact.
+
+## Validation Checklist
+
+### General
+
+* [ ] Run `terraform fmt -check -recursive`.
+* [ ] Run `terraform init -upgrade` for affected stacks.
+* [ ] Run `terraform validate` for the updated component and all new modules.
+* [ ] Verify required Terraform and Tencent Cloud provider versions.
+* [ ] Review final plans for unintended destruction or replacement.
+
+### Compliance Pack
+
+* [ ] Compare old and new variables and outputs.
+* [ ] Verify Compliance Pack names, risk levels, statuses, and descriptions.
+* [ ] Verify Config Rule membership and parameters.
+* [ ] Update all downstream Terraform and Terragrunt references.
+* [ ] Confirm existing Compliance Packs are updated rather than recreated.
+
+### EdgeOne
+
+* [ ] Verify required TEO modules and dependency outputs.
+* [ ] Verify zone, domain, certificate, rule, and security-policy orchestration as applicable.
+* [ ] Confirm required CAM permissions.
+* [ ] Test the component in a non-production zone.
+* [ ] Confirm no existing EdgeOne resources are duplicated.
+
+### VPC address templates
+
+* [ ] Validate individual IP addresses, CIDRs, and ranges.
+* [ ] Create and update an IP address template.
+* [ ] Create and update an address-template group.
+* [ ] Verify group membership references the intended template IDs.
+* [ ] Test supported security rules that consume template or group IDs.
+* [ ] Confirm repeated applies are idempotent.
+* [ ] Confirm existing templates and groups are imported where required.
+
+
 ## November 17, 2026
 
 ## Summary
