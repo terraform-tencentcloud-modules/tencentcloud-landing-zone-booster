@@ -46,6 +46,24 @@ variable "kms_id" {
   default     = null
 }
 
+variable "log_enable" {
+  description = "Indicate the access log of this bucket to be saved or not. Default is `false`. If set `true`, the access log will be saved with `log_target_bucket`. To enable log, the full access of log service must be granted. [Full Access Role Policy](https://intl.cloud.tencent.com/document/product/436/16920)."
+  type        = bool
+  default     = null
+}
+
+variable "log_target_bucket" {
+  description = "The target bucket name which saves the access log of this bucket per 5 minutes. The log access file format is `log_target_bucket`/`log_prefix`{YYYY}/{MM}/{DD}/{time}_{random}_{index}.gz. Only valid when `log_enable` is `true`. User must have full access on this bucket."
+  type        = string
+  default     = null
+}
+
+variable "log_prefix" {
+  description = "The prefix log name which saves the access log of this bucket per 5 minutes. Eg. `MyLogPrefix/`. The log access file format is `log_target_bucket`/`log_prefix`{YYYY}/{MM}/{DD}/{time}_{random}_{index}.gz. Only valid when `log_enable` is `true`."
+  type        = string
+  default     = null
+}
+
 variable "lifecycle_rules" {
   description = "List of lifecycle rules configuration"
   type = list(object({

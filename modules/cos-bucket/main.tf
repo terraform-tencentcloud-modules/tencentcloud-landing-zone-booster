@@ -13,6 +13,11 @@ resource "tencentcloud_cos_bucket" "bucket" {
   kms_id               = var.kms_id
   force_clean          = var.force_clean
   tags                 = var.tags
+
+  log_enable        = var.log_enable
+  log_target_bucket = var.log_target_bucket
+  log_prefix        = var.log_prefix
+
   dynamic "lifecycle_rules" {
     for_each = var.lifecycle_rules
     content {
