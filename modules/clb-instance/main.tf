@@ -40,9 +40,9 @@ resource "tencentcloud_clb_instance" "instance" {
   vip         = var.network_type == "OPEN" && try(var.dynamic_vip, false) ? null : var.vip
   # internet
   internet_charge_type       = var.network_type == "OPEN" ? var.internet_charge_type : null
-  internet_bandwidth_max_out = var.network_type == "OPEN" ? var.internet_bandwidth_max_out : null
-  bandwidth_package_id       = var.internet_charge_type == "BANDWIDTH_PACKAGE" ? var.bandwidth_package_id : null
+  bandwidth_package_id       = var.network_type == "OPEN" && var.internet_charge_type == "BANDWIDTH_PACKAGE" ? var.bandwidth_package_id : null
   address_ip_version         = var.address_ip_version
+  internet_bandwidth_max_out = var.internet_bandwidth_max_out
   # log
   log_set_id   = local.log_set_id
   log_topic_id = local.log_topic_id
