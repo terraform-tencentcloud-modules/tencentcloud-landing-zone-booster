@@ -125,3 +125,13 @@ resource "tencentcloud_kubernetes_health_check_policy" "kubernetes_health_check_
     }
   }
 }
+
+resource "tencentcloud_kubernetes_encryption_protection" "example" {
+  count = var.enable_encryption ? 1 : 0
+
+  cluster_id = local.cluster_id
+  kms_configuration {
+    key_id     = var.kms_key_id
+    kms_region = var.kms_key_region
+  }
+}

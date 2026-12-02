@@ -340,3 +340,24 @@ variable "health_check_policies" {
   }))
   default = []
 }
+
+################################################################################
+# resource: tencentcloud_kubernetes_encryption_protection
+################################################################################
+variable "enable_encryption" {
+  type        = bool
+  default     = false
+  description = "Enable encryption protection or not."
+}
+
+variable "kms_key_id" {
+  type        = string
+  default     = null
+  description = "Custom key: If no KeyId is specified, a default key will be generated (TKE-KMS)."
+}
+
+variable "kms_key_region" {
+  type        = string
+  default     = null
+  description = "Generate keys with default settings or customize key region information."
+}
