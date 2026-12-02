@@ -1,10 +1,16 @@
 ################################################################################
-# Zone list by product
+# Common variables
 ################################################################################
 variable "zone_query_product" {
   description = "Product name for which to query the zones."
   type        = string
   default     = "ckafka"
+}
+
+variable "create_kms_strategy" {
+  description = "Create KMS strategy. Default false."
+  type        = bool
+  default     = false
 }
 
 ################################################################################
