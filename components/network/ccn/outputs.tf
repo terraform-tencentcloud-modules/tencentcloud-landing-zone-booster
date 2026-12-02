@@ -23,7 +23,7 @@ output "ccn_instance_metering_type" {
 
 output "ccn_route_table_ids" {
   description = "The IDs of CCN route tables"
-  value       = { for k, v in tencentcloud_ccn_route_table.route_tables : v.name => v.id }
+  value       = { for k, v in tencentcloud_ccn_route_table.route_tables : k => v.id }
 }
 
 output "ccn_attached_instance_ids" {
