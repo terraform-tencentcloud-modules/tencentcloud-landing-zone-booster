@@ -87,17 +87,18 @@ variable "ccnrt_broadcast_policies" {
 # ============================================================================
 variable "ccn_attachments" {
   description = "Configuration for creating a CCN attachment. Set to null to skip attachment creation."
-  type = list(object({
-    ccn_id           = optional(string)      # (Required) CCN instance ID
-    ccn_uin          = optional(string)      # (Required) CCN instance UIN
-    instance_id      = string                # (Required) Network instance ID (VPC ID, VPN Gateway ID, etc.)
-    instance_region  = string                # (Required) Network instance region
-    instance_type    = string                # (Required) Type: VPC, VPNGW, DIRECTCONNECT, BMVPC, EDGE
-    description      = optional(string, "")  # (Optional) Description of the attachment
-    route_table_id   = optional(string)      # (Optional) CCN route table ID to associate with
-    route_table_name = optional(string)      # (Optional) CCN route table Name to associate with
+  type = map(object({
+    ccn_id           = optional(string)  # (Required) CCN instance ID
+    ccn_uin          = optional(string)  # (Required) CCN instance UIN
+    instance_id      = string            # (Required) Network instance ID (VPC ID, VPN Gateway ID, etc.)
+    instance_region  = string            # (Required) Network instance region
+    instance_type    = string            # (Required) Type: VPC, VPNGW, DIRECTCONNECT, BMVPC, EDGE
+    description      = optional(string)  # (Optional) Description of the attachment
+    route_table_id   = optional(string)  # (Optional) CCN route table ID to associate with
+    route_table_name = optional(string)  # (Optional) CCN route table Name to associate with
   }))
-  default = []
+  default = {}
+
   validation {
     condition = alltrue([
       for att in var.ccn_attachments : contains(["VPC", "VPNGW", "DIRECTCONNECT", "BMVPC", "EDGE"], att.instance_type)
@@ -111,14 +112,15 @@ variable "ccn_attachments" {
 # ============================================================================
 variable "ccn_accept_attachments" {
   description = "Configuration for accepting a CCN attachment request. Used by CCN owner to accept attachment requests from other accounts. Set to null to skip acceptance operation."
-  type = list(object({
+  type = map(object({
     ccn_id          = optional(string)      # (Required) CCN instance ID
     instance_id     = string                # (Required) Network instance ID to accept
     instance_type   = string                # (Required) Type: VPC, VPNGW, DIRECTCONNECT, BMVPC, EDGE
     instance_region = string                # (Required) Network instance region
     description     = optional(string, "")  # (Optional) Description for the acceptance
   }))
-  default = []
+  default = {}
+
   validation {
     condition = alltrue([
       for att in var.ccn_accept_attachments : contains(["VPC", "VPNGW", "DIRECTCONNECT", "BMVPC", "EDGE"], att.instance_type)
@@ -132,14 +134,14 @@ variable "ccn_accept_attachments" {
 # ============================================================================
 variable "ccn_reject_attachments" {
   description = "Configuration for rejecting a CCN attachment request. Used by CCN owner to reject attachment requests from other accounts. Set to null to skip rejection operation."
-  type = list(object({
+  type = map(object({
     ccn_id          = optional(string)      # (Required) CCN instance ID
     instance_id     = string                # (Required) Network instance ID to reject
     instance_type   = string                # (Required) Type: VPC, VPNGW, DIRECTCONNECT, BMVPC, EDGE
     instance_region = string                # (Required) Network instance region
     description     = optional(string, "")  # (Optional) Description for the rejection
   }))
-  default = []
+  default = {}
 
   validation {
     condition = alltrue([
@@ -154,7 +156,7 @@ variable "ccn_reject_attachments" {
 # ============================================================================
 variable "ccn_reset_attachments" {
   description = "Configuration for resetting a CCN attachment state. Used to reset attachment state back to pending. Set to null to skip reset operation."
-  type = list(object({
+  type = map(object({
     ccn_id          = optional(string)      # (Required) CCN instance ID
     ccn_uin         = optional(string)      # (Required) CCN instance UIN
     instance_id     = string                # (Required) Network instance ID to reset
@@ -162,7 +164,8 @@ variable "ccn_reset_attachments" {
     instance_region = string                # (Required) Network instance region
     description     = optional(string, "")  # (Optional) Description for the reset
   }))
-  default = []
+  default = {}
+  
   validation {
     condition = alltrue([
       for att in var.ccn_reset_attachments : contains(["VPC", "VPNGW", "DIRECTCONNECT", "BMVPC", "EDGE"], att.instance_type)

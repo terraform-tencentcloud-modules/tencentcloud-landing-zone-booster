@@ -95,7 +95,7 @@ resource "tencentcloud_ccn_route_table_broadcast_policies" "broadcast_policies" 
 #    - Reset attachment state
 # ============================================================================
 resource "tencentcloud_ccn_attachment_v2" "attachments" {
-  for_each = { for att in var.ccn_attachments : att.instance_id => att}
+  for_each = var.ccn_attachments
 
   ccn_id  = each.value.ccn_id != null &&  each.value.ccn_id != "" ? each.value.ccn_id : tencentcloud_ccn.instance.id
   ccn_uin = each.value.ccn_uin
@@ -124,7 +124,7 @@ resource "tencentcloud_ccn_attachment_v2" "attachments" {
 # CCN Attachment Accept Resources (Cross-account Operations)
 # ============================================================================
 resource "tencentcloud_ccn_instances_accept_attach" "accept_attaches" {
-  for_each = { for acc in var.ccn_accept_attachments : acc.instance_id => acc}
+  for_each = var.ccn_accept_attachments
 
   ccn_id  = each.value.ccn_id != null &&  each.value.ccn_id != "" ? each.value.ccn_id : tencentcloud_ccn.instance.id
   
@@ -149,7 +149,7 @@ resource "tencentcloud_ccn_instances_accept_attach" "accept_attaches" {
 # Reject CCN attachment requests
 # Used by CCN owner to reject attachment requests from other accounts
 resource "tencentcloud_ccn_instances_reject_attach" "reject_attaches" {
-  for_each = { for rej in var.ccn_reject_attachments : rej.instance_id => rej}
+  for_each = var.ccn_reject_attachments
 
   ccn_id  = each.value.ccn_id != null &&  each.value.ccn_id != "" ? each.value.ccn_id : tencentcloud_ccn.instance.id
   
@@ -174,7 +174,7 @@ resource "tencentcloud_ccn_instances_reject_attach" "reject_attaches" {
 # Reset CCN attachment state
 # Used to reset attachment state back to pending
 resource "tencentcloud_ccn_instances_reset_attach" "reset_attaches" {
-  for_each = { for reset in var.ccn_reset_attachments : reset.instance_id => reset}
+  for_each = var.ccn_reset_attachments
 
   ccn_id  = each.value.ccn_id != null &&  each.value.ccn_id != "" ? each.value.ccn_id : tencentcloud_ccn.instance.id
   ccn_uin = each.value.ccn_uin
