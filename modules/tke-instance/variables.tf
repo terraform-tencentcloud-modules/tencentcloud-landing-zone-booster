@@ -304,6 +304,12 @@ variable "auto_create_oidc_config" {
   default     = true
 }
 
+variable "auto_create_client_id" {
+  description = "Creating ClientId of the identity provider."
+  type        = list(string)
+  default     = null
+}
+
 variable "auto_install_pod_identity_webhook_addon" {
   description = "Creating the PodIdentityWebhook component. if `auto_create_oidc_config` is true, this field must set true."
   type        = bool
