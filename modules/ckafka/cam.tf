@@ -22,6 +22,6 @@ EOF
 resource "tencentcloud_cam_role_policy_attachment" "role_policies" {
   count = var.create_kms_strategy ? 1 : 0
 
-  role_id   = lookup(tencentcloud_cam_role.QcsRole.0, "id")
+  role_id   = tencentcloud_cam_role.QcsRole.0.id
   policy_id = "276998408" # QcloudAccessForCKafkaLinkedRoleInKmsAccess
 }

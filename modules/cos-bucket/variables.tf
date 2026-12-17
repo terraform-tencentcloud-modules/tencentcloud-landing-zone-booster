@@ -126,6 +126,32 @@ variable "origin_pull_rules" {
   default = []
 }
 
+variable "website" {
+  description = "Static website configuration. Set to null (default) to disable the static website."
+  type = object({
+    index_document           = optional(string) # COS returns this index document when requests are made to the root domain or any of the subfolders.
+    error_document           = optional(string) # An absolute path to the document to return in case of a 4XX error.
+    original_http_status     = optional(string) # Whether to keep the original HTTP status code. Valid values: Enabled, Disabled. Default is Enabled.
+    charity_404              = optional(string) # Whether to display the 404 public welfare page. Valid values: Enabled, Disabled. Default is Disabled.
+    redirect_all_requests_to = optional(string) # Redirects all requests. Valid values: http, https. Default is http.
+    routing_rules = optional(object({           # Routing rule configuration. A RoutingRules container can contain up to 100 RoutingRule elements.
+      rules = list(object({
+        condition_error_code        = optional(string) # Error code as the match condition. Valid values: only 4xx return codes, such as 403 or 404.
+        condition_prefix            = optional(string) # Object key prefix as the match condition.
+        redirect_protocol           = optional(string) # Target protocol. Only HTTPS is supported.
+        redirect_replace_key        = optional(string) # Target object key to replace the original object key in the request.
+        redirect_replace_key_prefix = optional(string) # Object key prefix to replace the original prefix. Only valid when the condition is KeyPrefixEquals.
+      }))
+    }))
+  })
+  default = null
+
+  validation {
+    condition     = try(var.website.redirect_all_requests_to, null) == null || contains(["http", "https"], try(var.website.redirect_all_requests_to, null))
+    error_message = "website.redirect_all_requests_to must be http or https."
+  }
+}
+
 variable "tags" {
   description = "A mapping of tags to assign to the bucket."
   type        = map(string)

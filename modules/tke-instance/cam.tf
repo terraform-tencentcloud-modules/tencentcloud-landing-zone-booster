@@ -37,7 +37,7 @@ EOF
 resource "tencentcloud_cam_role_policy_attachment" "role_policies" {
   count = var.create_cam_strategy ? length(local.tke_qcsrole_policies) : 0
 
-  role_id   = lookup(tencentcloud_cam_role.TKE_QCSRole.0, "id")
+  role_id   = tencentcloud_cam_role.TKE_QCSRole.0.id
   policy_id = local.tke_qcsrole_policies[count.index]
 }
 
@@ -60,6 +60,6 @@ resource "tencentcloud_cam_role" "ipamd_role" {
 resource "tencentcloud_cam_role_policy_attachment" "ipamd_tke" {
   count = var.create_cam_strategy_ipamd ? 1 : 0
 
-  role_id   = lookup(tencentcloud_cam_role.ipamd_role.0, "id")
+  role_id   = tencentcloud_cam_role.ipamd_role.0.id
   policy_id = "9319432" # QcloudAccessForIPAMDofTKERole
 }

@@ -1,4 +1,6 @@
-# QcloudKMSAccessForCVMRole
+################################################################################
+### CVM service role (CVM_QcsRole)
+################################################################################
 resource "tencentcloud_cam_role" "QcsRole" {
   count       = var.create_kms_strategy ? 1 : 0
   name        = "CVM_QcsRole"
@@ -19,9 +21,9 @@ EOF
   description = "The current role is the CVM service role, which will access your other service resources within the scope of the permissions of the associated policy."
 }
 
-resource "tencentcloud_cam_role_policy_attachment" "role_policies" {
+resource "tencentcloud_cam_role_policy_attachment" "attachment" {
   count = var.create_kms_strategy ? 1 : 0
 
-  role_id   = lookup(tencentcloud_cam_role.QcsRole.0, "id")
+  role_id   = tencentcloud_cam_role.QcsRole.0.id
   policy_id = "951635" # QcloudKMSAccessForCVMRole
 }

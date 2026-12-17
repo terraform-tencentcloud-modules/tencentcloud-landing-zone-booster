@@ -24,13 +24,13 @@ data "tencentcloud_cam_policies" "tcr_in_ssl" {
 resource "tencentcloud_cam_role_policy_attachment" "attachment_tcr" {
   count = var.create_cam_strategy ? 1 : 0
 
-  role_id   = lookup(tencentcloud_cam_role.tcr_qcs_role.0, "id")
-  policy_id = lookup(data.tencentcloud_cam_policies.tcr.policy_list.0, "policy_id")
+  role_id   = tencentcloud_cam_role.tcr_qcs_role.0.id
+  policy_id = data.tencentcloud_cam_policies.tcr.policy_list.0.policy_id
 }
 
 resource "tencentcloud_cam_role_policy_attachment" "attachment_tcr_in_ssl" {
   count = var.create_cam_strategy ? 1 : 0
 
-  role_id   =  lookup(tencentcloud_cam_role.tcr_qcs_role.0, "id")
-  policy_id = lookup(data.tencentcloud_cam_policies.tcr_in_ssl.policy_list.0, "policy_id")
+  role_id   = tencentcloud_cam_role.tcr_qcs_role.0.id
+  policy_id = data.tencentcloud_cam_policies.tcr_in_ssl.policy_list.0.policy_id
 }

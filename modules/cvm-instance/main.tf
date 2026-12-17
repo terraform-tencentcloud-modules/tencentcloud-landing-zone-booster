@@ -132,7 +132,7 @@ resource "tencentcloud_instance" "instance" {
 
   depends_on = [
     tencentcloud_cam_role.QcsRole,
-    tencentcloud_cam_role_policy_attachment.role_policies
+    tencentcloud_cam_role_policy_attachment.attachment
   ]
 }
 

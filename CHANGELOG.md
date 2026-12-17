@@ -1,3 +1,349 @@
+## December 11, 2026
+
+## Summary
+
+This release centralizes module examples under the repository-level `examples/modules` hierarchy, adds comprehensive Tencent Cloud File Storage (CFS) and Serverless Cloud Function (SCF) module suites, and introduces reusable CAM role management for CVM and SCF. It also updates COS Bucket, Secrets Manager, CVM, CDB for MySQL, CKafka, TCR, and TKE modules, with expanded CAM integration and repository-level changelog documentation.
+
+> [!NOTE]
+> This changelog is based on the supplied Git working-tree file list. Exact resources, variables, outputs, defaults, provider constraints, and state impact must be verified against the complete `git diff` before release.
+
+## Added
+
+### Centralized module examples
+
+Added repository-level examples for:
+
+* `examples/modules/cls-alarm-notice`
+* `examples/modules/cls-alarm`
+* `examples/modules/cls-notice-content`
+* `examples/modules/cos-bucket`
+* `examples/modules/ssm-secret`
+* `examples/modules/tke-instance`
+* `examples/modules/vpn-gateway-ccn`
+
+The new structure consolidates examples outside individual module directories and provides a consistent location for reusable deployment scenarios.
+
+### CFS module suite
+
+Added dedicated Terraform modules for Tencent Cloud File Storage:
+
+* `modules/cfs-sign-up` — CFS service activation or registration.
+* `modules/cfs-file-system` — CFS file-system provisioning and lifecycle management.
+* `modules/cfs-access-rule` — access rules for clients, CIDRs, read/write permissions, and user mapping.
+* `modules/cfs-auto-snapshot-policy` — recurring snapshot schedules and retention policies.
+* `modules/cfs-snapshot` — CFS snapshot lifecycle management.
+* `modules/cfs-user-quota` — UID- or GID-based storage and file-count quotas.
+
+The new modules separate service activation, file-system provisioning, access control, protection, and quota management into reusable boundaries.
+
+### SCF module suite
+
+Added dedicated Terraform modules for Tencent Cloud Serverless Cloud Function:
+
+* `modules/scf-function` — function provisioning and lifecycle management.
+* `modules/scf-namespace` — namespace management.
+* `modules/scf-layer` — reusable function layers.
+* `modules/scf-trigger` — event-source and trigger integration.
+* `modules/scf-custom-domain` — custom-domain configuration.
+* `modules/scf-function-version` — immutable function-version publishing.
+* `modules/scf-function-alias` — alias and version-routing management.
+* `modules/scf-function-event-invoke-config` — asynchronous invocation and retry configuration.
+* `modules/scf-provisioned-concurrency-config` — provisioned concurrency for published function versions.
+* `modules/scf-reserved-concurrency-config` — function-level reserved concurrency quotas.
+* `modules/scf-invoke-function` — function invocation workflows.
+* `modules/scf-sync-invoke-function` — synchronous invocation workflows.
+* `modules/scf-terminate-async-event` — asynchronous event termination.
+
+The new structure separates function code, namespaces, layers, triggers, domains, versions, aliases, invocation behavior, and concurrency controls into independently reusable modules.
+
+> [!NOTE]
+> Tencent Cloud provisioned concurrency applies to published function versions rather than `$LATEST`. Verify version and alias dependencies before enabling provisioned concurrency.
+
+### CAM role modules
+
+Added:
+
+* `modules/cvm-cam-role` — reusable resource-role management for CVM workloads.
+* `modules/scf-cam-role` — reusable execution-role management for SCF functions.
+
+Resource-based service roles allow cloud resources to obtain temporary STS credentials instead of storing long-lived access keys. Review trust principals, attached policies, and resource scopes for least privilege.
+
+### SSM CAM integration
+
+Added:
+
+```text
+modules/ssm-secret/cam.tf
+```
+
+This introduces CAM configuration alongside SSM secret management. Tencent Cloud Secrets Manager supports resource-level authorization for supported secret operations, allowing access to be scoped to specific secrets where applicable.
+
+Review the final CAM policy for least privilege, supported resource paths, creator UIN handling, and any actions that require operation-level rather than resource-level authorization.
+
+## Changed
+
+### Example organization
+
+Examples previously embedded under individual module directories have been relocated to `examples/modules`.
+
+Affected modules include:
+
+* CLS Alarm Notice
+* CLS Alarm
+* CLS Notice Content
+* COS Bucket
+* SSM Secret
+* TKE Instance
+* VPN Gateway CCN
+
+This is a repository-layout and documentation change. Module source directories remain separate from runnable examples.
+
+### COS Bucket module
+
+Updated:
+
+* `modules/cos-bucket/main.tf`
+* `modules/cos-bucket/variables.tf`
+* `modules/cos-bucket/README.md`
+
+The changes revise COS Bucket resource configuration, the public input interface, and documentation.
+
+Review the complete diff for:
+
+* New, renamed, removed, or retyped variables.
+* Encryption, access control, lifecycle, versioning, logging, replication, or tagging changes.
+* Changed defaults or validation rules.
+* Resource-address or replacement impact.
+* Updated examples and module usage guidance.
+
+### SSM Secret module
+
+Updated:
+
+* `modules/ssm-secret/main.tf`
+* `modules/ssm-secret/variables.tf`
+* `modules/ssm-secret/outputs.tf`
+* `modules/ssm-secret/versions.tf`
+* `modules/ssm-secret/cam.tf`
+
+The module now includes CAM integration and changes to its resources, input/output interface, and provider constraints.
+
+Review the complete diff for:
+
+* Secret creation, enablement, recovery, KMS, rotation, or deletion behavior.
+* CAM policy creation and attachment.
+* Sensitive variables and outputs.
+* New or changed provider-version requirements.
+* Resource-address and Terraform state impact.
+
+### CAM integration across service modules
+
+Updated CAM configuration for:
+
+* `modules/cdb-mysql-instance`
+* `modules/ckafka`
+* `modules/cvm-instance`
+* `modules/tcr`
+* `modules/tke-instance`
+
+These changes revise service roles, trust relationships, policy attachments, or dependency ordering used by database, messaging, compute, container-registry, and Kubernetes resources.
+
+Review the complete diffs for:
+
+* Service-role and service-linked-role names.
+* Trusted service principals.
+* Preset and custom policy attachments.
+* Least-privilege action and resource scopes.
+* Conditional role creation and externally managed roles.
+* Terraform resource-address or replacement impact.
+
+Tencent Cloud documents dedicated service-related roles for products including TKE, CVM, and CKafka. Confirm that each module uses the role type and trust principal required by its target service rather than applying one generic role pattern.
+
+### CVM instance module
+
+Updated:
+
+* `modules/cvm-instance/main.tf`
+* `modules/cvm-instance/cam.tf`
+
+The changes affect CVM provisioning and CAM role integration. Review instance-role attachment, resource dependencies, metadata access, and replacement behavior before applying to existing instances.
+
+### Repository changelog
+
+Updated `CHANGELOG.md` to record the expanded module library, example relocation, CAM changes, and related compatibility notes.
+
+## Removed
+
+### Embedded example directories
+
+Removed examples from their previous module-local locations, including:
+
+* `modules/cls-alarm-notice/example`
+* `modules/cls-alarm/example`
+* `modules/cls-notice-content/example`
+* `modules/cos-bucket/example`
+* `modules/ssm-secret/example`
+* `modules/tke-instance/examples`
+* `modules/vpn-gateway-ccn/examples`
+
+Equivalent or reorganized examples are now expected under `examples/modules`.
+
+No production module directory is shown as removed in the supplied working-tree status.
+
+## Breaking Changes
+
+### Example paths
+
+> [!WARNING]
+> Relocating examples is a breaking repository-layout change for automation, documentation, and links that reference the previous paths.
+
+Consumers must update references such as:
+
+```text
+modules/tke-instance/examples/...
+modules/vpn-gateway-ccn/examples/...
+modules/ssm-secret/example/...
+```
+
+so they point to the corresponding locations under:
+
+```text
+examples/modules/...
+```
+
+This relocation does not by itself move Terraform-managed infrastructure because example configurations are normally independent root modules. However, running a relocated example against an existing backend from a new working directory can select a different local state unless backend configuration is preserved.
+
+### Potential COS and SSM interface changes
+
+The supplied file list confirms changes to COS Bucket and SSM Secret resources and interfaces, but it does not show their exact contracts. Treat the release as potentially breaking until the complete diff confirms compatibility.
+
+Potential risks include:
+
+* Removed or renamed variables and outputs.
+* Changed defaults that alter existing plans.
+* New CAM resources or policy attachments.
+* KMS or secret lifecycle changes.
+* Resource-address changes requiring state migration.
+
+## Migration Notes
+
+### Example relocation
+
+1. Update README links, CI jobs, tests, scripts, and documentation that reference old example paths.
+2. Verify relative module `source` paths from each relocated example.
+3. Preserve remote backend configuration when continuing to manage existing example deployments.
+4. Do not reuse local state from the old directory implicitly; migrate or reference it deliberately if the example manages persistent infrastructure.
+5. Run `terraform init -reconfigure` and `terraform plan` from each new example location.
+
+### COS Bucket and SSM Secret
+
+1. Compare old and new variables and outputs.
+2. Review resource addresses and `for_each` keys for state impact.
+3. Update all Terraform and Terragrunt consumers for changed interfaces.
+4. Import externally managed CAM policies or secrets before adopting new lifecycle ownership.
+5. Review COS and SSM plans for destructive changes before production rollout.
+
+### New CFS modules
+
+1. Confirm CFS service availability and activation in each target account and region.
+2. Import existing file systems, snapshots, policies, rules, and quotas before Terraform management.
+3. Create file systems and access groups before rules that depend on their IDs.
+4. Validate automatic snapshot schedules, retention, and service quotas.
+5. Confirm whether user quotas require account allowlisting in the target environment.
+
+### SCF adoption
+
+1. Import existing functions, namespaces, layers, triggers, domains, versions, aliases, and concurrency settings before Terraform management.
+2. Establish dependencies in this order where applicable: namespace and role, function and layers, published version, alias, triggers or domains, then concurrency and invoke configuration.
+3. Verify code package, runtime, handler, execution role, networking, and log dependencies.
+4. Configure provisioned concurrency only for supported published versions, not `$LATEST`.
+5. Review environment variables and outputs for sensitive values.
+6. Validate asynchronous retries, termination behavior, invocation modules, triggers, and concurrency in a non-production environment.
+
+### CAM role migration
+
+1. Compare existing inline CAM resources with the new `cvm-cam-role` and `scf-cam-role` modules.
+2. Import or move existing roles and policy attachments instead of creating duplicates.
+3. Verify service trust principals and attached policies before replacing role configuration.
+4. Review CDB, CKafka, CVM, TCR, and TKE plans for role replacement or transient permission loss.
+5. Maintain emergency access and rollback paths for compute and Kubernetes workloads.
+
+## Security and Operational Considerations
+
+* Apply least-privilege CAM policies to SSM, CFS, COS, and SCF resources.
+* Confirm SSM secret policies use supported resource-level paths and do not expose secret values through outputs.
+* Store secret values and function environment variables in encrypted state with restricted access.
+* Validate CFS access-rule CIDRs, read/write permissions, priority, and root-squash behavior.
+* Review snapshot retention and storage cost before enabling recurring CFS snapshots.
+* Treat quota changes as operational controls that can block writes when limits are reached.
+* Review COS policy and encryption changes for unintended public access or data lifecycle impact.
+* Confirm SCF execution roles cannot access resources beyond function requirements.
+* Prefer temporary STS credentials through resource roles over long-lived credentials stored on CVM or in SCF configuration.
+* Validate trust principals and policy attachments for CDB, CKafka, CVM, TCR, TKE, and SCF independently.
+* Treat CAM role replacement as potentially disruptive because dependent resources can temporarily lose access to other Tencent Cloud services.
+* Review SCF custom-domain certificates, routing rules, aliases, and version traffic before production cutover.
+* Validate concurrency quotas and cost impact before enabling reserved or provisioned concurrency.
+
+## Validation Checklist
+
+### General
+
+* [ ] Run `terraform fmt -check -recursive`.
+* [ ] Run `terraform init -upgrade` for affected modules and examples.
+* [ ] Run `terraform validate` for all new and updated modules.
+* [ ] Review provider constraints and dependency-lock changes.
+* [ ] Review final plans for unintended destruction or replacement.
+
+### Examples
+
+* [ ] Update every reference to the old module-local example paths.
+* [ ] Verify relative module sources from `examples/modules`.
+* [ ] Validate CLS, COS, SSM, TKE, and VPN Gateway CCN examples.
+* [ ] Confirm backend and state behavior after relocation.
+* [ ] Check README links and CI paths.
+
+### CFS
+
+* [ ] Verify CFS service activation.
+* [ ] Create or import a CFS file system.
+* [ ] Validate access-rule client IPs, priorities, read/write permissions, and user mapping.
+* [ ] Validate manual and automatic snapshots.
+* [ ] Confirm automatic snapshot schedule and retention behavior.
+* [ ] Test UID/GID quota creation and enforcement where supported.
+* [ ] Confirm repeated applies are idempotent.
+
+### COS and SSM
+
+* [ ] Compare old and new COS Bucket variables and resource behavior.
+* [ ] Compare old and new SSM Secret variables and outputs.
+* [ ] Review SSM CAM actions and resource scopes for least privilege.
+* [ ] Confirm secret values are not exposed through outputs or logs.
+* [ ] Verify KMS, recovery, rotation, and deletion behavior as applicable.
+* [ ] Confirm no existing buckets, secrets, or policies are unintentionally recreated.
+
+### SCF
+
+* [ ] Validate namespace, runtime, handler, code package, layers, and execution role.
+* [ ] Validate VPC, subnet, security-group, logging, trigger, and custom-domain integration.
+* [ ] Publish a function version and verify alias routing.
+* [ ] Verify asynchronous event-invoke configuration and termination behavior.
+* [ ] Test synchronous and asynchronous invocation modules.
+* [ ] Verify reserved concurrency and provisioned concurrency independently.
+* [ ] Confirm provisioned concurrency targets a published version rather than `$LATEST`.
+* [ ] Review environment variables and sensitive outputs.
+* [ ] Test function invocation, error handling, and rollback.
+
+### CAM
+
+* [ ] Validate the CVM and SCF CAM role modules.
+* [ ] Verify trust principals for every service role.
+* [ ] Review CDB, CKafka, CVM, TCR, and TKE CAM changes for least privilege.
+* [ ] Confirm existing roles and policy attachments are imported or moved where required.
+* [ ] Check the plan for unexpected role or policy replacement.
+* [ ] Verify dependent services retain access throughout migration.
+
+
+
 ## November 26, 2026
 
 ## Summary

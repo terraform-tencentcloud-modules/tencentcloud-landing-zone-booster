@@ -66,6 +66,33 @@ resource "tencentcloud_cos_bucket" "bucket" {
     }
   }
 
+  dynamic "website" {
+    for_each = var.website != null ? [var.website] : []
+    content {
+      index_document           = website.value.index_document
+      error_document           = website.value.error_document
+      original_http_status     = website.value.original_http_status
+      charity_404              = website.value.charity_404
+      redirect_all_requests_to = website.value.redirect_all_requests_to
+
+      dynamic "routing_rules" {
+        for_each = website.value.routing_rules != null ? [website.value.routing_rules] : []
+        content {
+          dynamic "rules" {
+            for_each = routing_rules.value.rules
+            content {
+              condition_error_code        = rules.value.condition_error_code
+              condition_prefix            = rules.value.condition_prefix
+              redirect_protocol           = rules.value.redirect_protocol
+              redirect_replace_key        = rules.value.redirect_replace_key
+              redirect_replace_key_prefix = rules.value.redirect_replace_key_prefix
+            }
+          }
+        }
+      }
+    }
+  }
+
   dynamic "cors_rules" {
     for_each = var.cors_rules
     content {
